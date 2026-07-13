@@ -12,7 +12,7 @@ inserir o caminho no banco.
 
 -> O sistema deverá verificar se a extensão do arquivo é xlsx antes de inserir o caminho no banco.
 
--> O sistema deverá percorrer oos caminhos armazenados no banco com o objetivo de comparar o id de cada relatório com o id de extrato.
+-> O sistema deverá percorrer os caminhos armazenados no banco com o objetivo de comparar o id de cada relatório com o id de extrato.
 
 -> Após a comparação, o sistema deverá gerar um arquivo xlsx que contém as divergências encontradas 
 
@@ -27,6 +27,17 @@ inserir o caminho no banco.
     Observação: O que estiver correto não deverá aparecer no arquivo de
     divergências.
 
+-> O sistema deverá verificar se o registro ja existe no sistema
+
+-> O sistema deverá atualizar o status do registro no banco de dados com:
+
+    Sucesso: Não há erros no registro
+
+    Erro: Indica que ha divergência no registro
+
+    Observação: Por padrão, o status terá como valor padrão "processando",
+    que indica que o registro ainda não foi avaliado pela automação.
+    
                     Ferramentas Utilizadas
 
 MySQL: Ira criar o banco de dados que contém os caminhos de arquivos
