@@ -31,7 +31,7 @@
 
         # setters: Métodos que irão possibilitar que o usuário atribua valores a variáveis
 
-        # getters: Método que irá armazenar os valores atribuidos pelos usuários.
+        # getters: Método que irá retornar os valores atribuidos pelos usuários.
         public function setCaminhoExtrato($caminho_extrato){
 
             $this->caminho_extrato = $caminho_extrato;
@@ -73,9 +73,11 @@
                 # Ira conter o comando de consulta dos dados que irá verificar se o arquivo inserido ja existe no sistema.
                 $consulta = "SELECT id FROM documentos WHERE caminho_extrato = :extrato AND caminho_relatorio = :relatorio";
                 
-                # Permite que todas as instruções inseridas após a execução
+                # Permite que todas os valores inseridos após a execução
                 # do comando sejam interpretadas como texto. Dessa forma, 
-                # evitaremos a injeção de SQL com comandos maliciosos
+                # evitaremos a injeção de SQL com comandos maliciosos.
+                # Basicamente ele ira enviar o comando e depois "trancará" o envio
+                # de consultas e so ira inserir os valores da inserção.
                 $busca = $this->pdo->prepare($consulta);
 
                 # Esses bindvalue irão substituir os rótulos definidos no comando pelos valores que serão enviados ao banco
@@ -92,47 +94,88 @@
 
                     # Caso essa condição seja verdadeira, ou seja, se houver
                     # algum registro no sistema, vamos usar o die que encerra
-                    # a execução do sistema e irá imprimir essa mensagem
+                    # a execução do sistema e irá imprimir essa mensagem.
                     die("Esse registro já existe no sistema");
 
                 }else{
 
+                    # Caso o registro ainda não exista no banco de dados do
+                    # sistema, vamos iniciar o processo de coleta dos dados
+                    # passados nos setters (que serão definidos no index.php)
+                    # e inseri-los no banco de dados.
+
+                    # O try ira inspecionar o bloco com o objetivo de capturar possiveis erros de execução.
                     try{
 
+                        # Nessa etapa o if irá verificar se o fim do nome do arquivo contém as extensões csv e xlsx.
+                        # Dessa forma, poderemos verificar se a extensão do arquivo enviado está correto. Para realizar
+                        # essa verificação, vamos usar a função nativa do PHP str_ends_with que tem como objetivo
+                        # retornar um valor booleano que indica se uma string possui um determinado caractere no
+                        # seu final. Ela recebe como argumento o valor que será verificado (o caminho do nosso arquivo: $extrato e $relatorio)
+                        # e o caractere final que esta sendo procurado (as extensões csv e xlsx).
                           if(str_ends_with($extrato, '.csv') and str_ends_with($relatorio, '.xlsx')){
+                                # Se essa condição for verdadeira vamos iniciar o processo de transferencia dos arquivos
+                                # para a pasta que ira conter os arquivos enviados para o banco.
 
+                                # move_uploaded_file: Função nativa do PHP que tem como objetivo realizar a transferência de arquivos
+                                # através de caminhos passados como argumento.
+
+                                # $_FILES[]: Variável global que contém os atributos dos arquivos acessados.
+
+                                # 'extrato'/'relatorio': nome do campo que contém as informações dos arquivos acessados.
+
+                                # tmp_name: Pasta temporaria que representa o caminho que o arquivo enviado esta presente
+                                # no momento.
+
+                                # $_FILES['extrato']['tmp_name']: Caminho atual completo que será passado como argumento do move_
+                                # uploaded_file. 
+
+                                # $extrato/$relatorio: Caminho de destino da transferência (Pasta uploads que contém os arquivos enviados ao banco).
                                  move_uploaded_file($_FILES['extrato']['tmp_name'], $extrato);
 
                                  move_uploaded_file($_FILES['relatorio']['tmp_name'], $relatorio);
-
+                                
+                                 # Ira conter o comando de inserção dos dados.
                                  $insercao = "INSERT INTO documentos(caminho_extrato, caminho_relatorio) VALUES(:extrato, :relatorio)";
-
+                                
+                                 # Ira garantir que tudo que seja executado após o comando seja considerado como texto. 
+                                 # Dessa forma, iremos garantir que um hacker não adicione um script malicioso no
+                                 # banco de dados.
                                  $executa_insercao = $this->pdo->prepare($insercao);
+                                
+                                 # Os bindValue irão substituir os rótulos do comando pelos valores que serão
+                                 # enviados
+                                 $executa_insercao->bindValue(':extrato', $extrato);
 
-                                $executa_insercao->bindValue(':extrato', $extrato);
+                                 $executa_insercao->bindValue(':relatorio',$relatorio);
+                                
+                                # Irá executar o comando de inserção dos dados.
+                                 $executa_insercao->execute();
 
-                                $executa_insercao->bindValue(':relatorio',$relatorio);
-
-                                $executa_insercao->execute();
-
+                            # Mensagem de sucesso.
                             echo "Arquivos enviados com sucesso";
 
 
 
                        }else{
 
+                            # Caso as extensões estejam incorretas, vamos dar um die que encerra a execução do sistema
+                            # e imprimi a seguinte mensagem.
                            die("Os arquivos devem conter as extensões csv e xlsx");
                        }
 
                     }catch(PDOException $erro){
 
+                        # Ira tratar erros relacionados ao envio dos dados.
+                        # Caso haja erro, usaremos o die que imprimi a mensagem que explica o erro.
                         die("Não foi possivel enviar o arquivo: ".$erro->getMessage());
                     }
                 }
 
             }catch(PDOException $erro){
 
-                die("Falha, não foi possivel verificar a existência do arquivo");
+                # Ira tratar erros relacionados a consulta dos dados
+                die("Falha, não foi possivel verificar a existência do arquivo".$erro->getMessage());
             }
 
 
