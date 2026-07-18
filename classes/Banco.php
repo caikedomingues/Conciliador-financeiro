@@ -6,9 +6,13 @@
     # dados
 
    class Banco{
-
+            
         # Método que irá realizar a conexão
-        public static function conectar(){
+        public function conectar(){
+
+            # Ira importar no código o arquivo que contém as variáveis de
+            # ambiente com credenciais.
+            require_once 'config.php';
 
             # Ira conter o host do banco do dados (endereço do servidor).
             $host = $_ENV['HOST'];

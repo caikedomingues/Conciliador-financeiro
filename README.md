@@ -41,7 +41,7 @@ inserir o caminho no banco.
     
                     Ferramentas Utilizadas
 
-MySQL: Ira criar o banco de dados que contém os caminhos de arquivos
+SQL: Ira criar o banco de dados que contém os caminhos de arquivos
 
 Python: Ira conter o script e as bibliotecas necessárias para a automação
 
@@ -71,5 +71,6 @@ Banco.php: Ira conter o método de conexão com o banco de dados
 Documento.php: Ira conter os atributos e métodos de manipulação das
 planilhas que serão enviadas ao banco.
 
+config.php: Ira conter as credenciais do banco de dados (Esse arquivo será adicionado ao gitignore por motivos de segurança).
 
 
