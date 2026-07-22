@@ -48,6 +48,22 @@ Python: Ira conter o script e as bibliotecas necessárias para a automação
 PHP: Ira conter a interface de envio de arquivos e será responsavel por
 enviar os arquivos para o banco de dados
 
+                    Bibliotecas utilizadas
+openpyxl: Ira criar as planilhas de divergências
+
+pandas: Ira acessar os dados presentes nos extratos e relatorios (csv e xlsx)
+
+os: Biblioteca que ira criar a pasta que contém os relatórios de divergência
+
+dotenv: Biblioteca que irá acessar as variáveis de ambiente que contém as credenciais do
+banco de dados.
+
+mysql.connector: Biblioteca que possibilitara que o python acesse e manipule o banco de dados
+que contém os caminhos de cada arquivo registrado.
+
+datetime: Biblioteca que utilizamos para coletar a data e a hora da criação dos arquivos de divergência. 
+Dessa forma, evitamos conflitos na criação de arquivos, já que não teremos a criação de nomes repetidos.
+
 
                     pastas e arquivos do sistema
 
